@@ -6,7 +6,7 @@ Open-source datasets for industrial manufacturing RAG (Retrieval-Augmented Gener
 
 This project open-sources two categories of datasets in the industrial manufacturing domain:
 
-1. **RAG Question-Answering Evaluation Dataset**: Model-generated Q&A pairs and RAG system outputs for manufacturing equipment manuals and technical documentation, used for evaluating and benchmarking RAG system performance.
+1. **RAG Question-Answering Evaluation Dataset**: Question and ground-truth answer pairs for manufacturing equipment manuals and technical documentation, used for evaluating and benchmarking RAG system performance.
 2. **Tolerance Dimension Recognition Dataset**: OCR-labeled tolerance dimension annotations from mechanical engineering drawings, used for training and evaluating OCR-based dimension recognition models.
 
 All data is derived from real industrial manufacturing scenarios and is suitable for tasks such as RAG system evaluation, OCR model fine-tuning, and intelligent manufacturing research.
@@ -56,62 +56,38 @@ The `char_dict.txt` file defines the character set used in tolerance notation, i
 
 ### Part 2: RAG Question-Answering Evaluation Dataset (`rag_question_answering/`)
 
-Evaluation datasets for benchmarking RAG (Retrieval-Augmented Generation) system performance on industrial manufacturing knowledge bases. Each CSV file contains questions, ground-truth answers, model-generated answers, and retrieved contexts.
+An evaluation dataset for benchmarking RAG (Retrieval-Augmented Generation) system performance on industrial manufacturing knowledge bases.
 
 #### Data Structure
 
-All CSV files share the same columns:
+`mica_rag_qa.csv` contains the evaluation questions and their ground-truth answers.
 
 | Column | Description |
 |--------|-------------|
 | `question` | The input question in Chinese |
 | `ground_truth` | The expected correct answer |
-| `answer` | The model/RAG system's generated answer |
-| `contexts` | The retrieved context passages used for generation |
-
-#### Datasets by Scale
-
-**Large-Scale Training Sets:**
 
 | File | Description | Samples |
 |------|-------------|---------|
-| `rag_qa_manufacturing.csv` | Full manufacturing equipment manual RAG Q&A pairs | 11,374 |
-| `rag_qa_tech_document.csv` | Technical documentation RAG Q&A pairs | 1,310 |
-
-**RAG Evaluation Variants (Controlled Comparison):**
-
-These smaller datasets compare different OCR and retrieval strategies on the same question set:
-
-| File | Description | Samples |
-|------|-------------|---------|
-| `rag_qa_baseline.csv` | Baseline RAG system outputs | 151 |
-| `rag_qa_gai_ocr.csv` | GAI-based OCR → RAG | 150 |
-| `rag_qa_gai_ocr_manual.csv` | GAI OCR + manual correction → RAG | 149 |
-| `rag_qa_gai_ocr_query.csv` | GAI OCR + query rewriting → RAG | 150 |
-| `rag_qa_yuan_ocr.csv` | Yuan OCR → RAG (baseline OCR) | 133 |
-| `rag_qa_yuan_ocr_query.csv` | Yuan OCR + query rewriting → RAG | 150 |
-| `rag_qa_yuan_ocr_manual_query.csv` | Yuan OCR + manual correction + query rewriting → RAG | 135 |
-| `rag_qa_yuan_ocr_manual_gai.csv` | Yuan OCR + manual vs GAI comparison → RAG | 150 |
+| `mica_rag_qa.csv` | RAG Q&A evaluation set (question + ground-truth answer) | 151 |
 
 **Example:**
 
-| question | ground_truth | answer | contexts |
-|----------|-------------|--------|----------|
-| 机器接地电阻应小于多少 | 小于10Ω | 机器接地电阻应小于10Ω | ['小于10Ω'] |
-| 机器说明书 221.pdf中注射吹塑中空成型机采用何种控制方式调节压力与流量 | 比例压力、流量控制 | 注射吹塑中空成型机采用比例压力、流量控制方式调节压力与流量 | ['比例压力、流量控制'] |
+| question | ground_truth |
+|----------|-------------|
+| 机器接地电阻应小于多少 | 小于10Ω |
+| 机器说明书 221.pdf中注射吹塑中空成型机采用何种控制方式调节压力与流量 | 比例压力、流量控制 |
 
 #### Usage
 
 - Benchmark RAG system performance on industrial/manufacturing domain knowledge
-- Compare different OCR pipelines for document ingestion into RAG systems
-- Evaluate query rewriting/expansion strategies for Chinese technical Q&A
-- Train and evaluate answer generation models in the manufacturing domain
+- Evaluate answer generation models for Chinese technical Q&A
 
 ---
 
 ## Data Sources
 
-- **RAG Q&A Dataset**: Generated from real manufacturing equipment manuals, technical documentation, and machine specification sheets. Questions and ground-truth answers were annotated by domain experts. OCR variants experiment with different OCR engines (GAI, Yuan) and data processing strategies (manual correction, query expansion).
+- **RAG Q&A Dataset**: Generated from real manufacturing equipment manuals, technical documentation, and machine specification sheets. Questions and ground-truth answers were annotated by domain experts.
 - **Tolerance Recognition Dataset**: Collected from mechanical engineering drawings with tolerance dimension annotations. Labels were extracted and verified from actual production drawings.
 
 ---
@@ -119,8 +95,7 @@ These smaller datasets compare different OCR and retrieval strategies on the sam
 ## Usage Recommendations
 
 ### 1. RAG System Evaluation
-- Use the controlled comparison variants (`rag_qa_gai_ocr_*.csv`, `rag_qa_yuan_ocr_*.csv`, `rag_qa_baseline.csv`) to benchmark different OCR pipelines for RAG document ingestion.
-- Use `rag_qa_manufacturing.csv` and `rag_qa_tech_document.csv` as larger-scale training/evaluation sets for RAG answer generation models.
+- Use `rag_question_answering/mica_rag_qa.csv` to benchmark RAG systems on industrial manufacturing domain knowledge.
 
 ### 2. Tolerance Recognition
 - Train OCR or vision-language models on `tolerance_train.txt` with `char_dict.txt` defining the output vocabulary.
@@ -137,6 +112,5 @@ These smaller datasets compare different OCR and retrieval strategies on the sam
 ## Notes
 
 - All Q&A data is in Chinese (Simplified), reflecting the source manufacturing documentation.
-- OCR evaluation variants share overlapping question sets — they are designed for controlled comparison, not for combined training.
 - Tolerance labels use standard mechanical engineering notation (ISO/GPS symbols).
 - The image files referenced in tolerance recognition datasets are not included in this repository; paths are relative to the original dataset structure.
